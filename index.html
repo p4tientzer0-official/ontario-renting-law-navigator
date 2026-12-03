@@ -327,12 +327,15 @@
   </script>
 </head>
 <body>
+  <!-- Top Page Notice (place right inside <body> at the top of the main content) -->
+<div id="top-legal-notice" style="background:#f8fafc;border-left:4px solid #1e3a8a;padding:10px 14px;margin-bottom:12px;font-size:0.95rem;">
+  <strong>Not Legal Advice:</strong> This tool provides general information only under Ontario's Residential Tenancies Act, 2006 and is not legal advice. For guidance on your specific situation, consult a licensed Ontario lawyer or paralegal or check official resources such as Tribunals Ontario or Steps to Justice.
+</div>
   <div class="container">
     <header class="app-header">
       <h1>Ontario Renting Laws Navigator</h1>
       <p>Plain-Language Ontario RTA Guide for Tenants &amp; Small Landlords under Ontario's <em>Residential Tenancies Act, 2006</em>.</p>
     </header>
-
     <div class="privacy-banner" role="note">
       <strong>Zero-Data Privacy Shield:</strong> Everything runs locally on your device. Never enter your name, street address, or landlord's name—describe only the lease rule or situation.
     </div>
@@ -443,5 +446,57 @@
   <script src="voice-engine.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 2: voice-engine.js failed to load')"></script>
   <script src="matcher-engine.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 4: matcher-engine.js failed to load')"></script>
   <script src="diagnostics-watchdog.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 5: diagnostics-watchdog.js failed to load')"></script>
+<!-- First-Visit Notice Modal (place inside <body> before closing </body>) -->
+<div id="rta-welcome-modal" role="dialog" aria-modal="true" aria-labelledby="rta-modal-title" style="position:fixed;inset:0;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999;">
+  <div style="background:#ffffff;color:#0f172a;max-width:480px;width:100%;border-radius:10px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,0.25);">
+    <h2 id="rta-modal-title" style="margin:0 0 10px;font-size:1.2rem;">Notice</h2>
+    <p style="margin:0 0 18px;line-height:1.5;">
+      This tool provides general information only under Ontario's Residential Tenancies Act, 2006 and is not legal advice. For guidance on your specific situation, consult a licensed Ontario lawyer or paralegal or check official resources such as Tribunals Ontario or Steps to Justice.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+      <button id="rta-decline-btn" type="button" style="padding:10px 14px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;border-radius:6px;cursor:pointer;">
+        No — Go to Official RTA Law
+      </button>
+      <button id="rta-accept-btn" type="button" style="padding:10px 14px;border:none;background:#1e3a8a;color:#ffffff;border-radius:6px;cursor:pointer;font-weight:600;">
+        Yes, I Understand
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = "rta_navigator_notice_accepted_v1";
+  var modal = document.getElementById("rta-welcome-modal");
+  var acceptBtn = document.getElementById("rta-accept-btn");
+  var declineBtn = document.getElementById("rta-decline-btn");
+  var OFFICIAL_LAW_URL = "https://www.ontario.ca/laws/statute/06r17";
+
+  if (!modal) return;
+
+  try {
+    if (window.sessionStorage && sessionStorage.getItem(STORAGE_KEY) === "true") {
+      modal.style.display = "none";
+    }
+  } catch (e) {}
+
+  if (acceptBtn) {
+    acceptBtn.addEventListener("click", function () {
+      try {
+        if (window.sessionStorage) {
+          sessionStorage.setItem(STORAGE_KEY, "true");
+        }
+      } catch (e) {}
+      modal.style.display = "none";
+    });
+  }
+
+  if (declineBtn) {
+    declineBtn.addEventListener("click", function () {
+      window.location.href = OFFICIAL_LAW_URL;
+    });
+  }
+})();
+</script>
 </body>
 </html>
