@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontario Renting Laws Navigator (Ottawa &amp; Ontario)</title>
+  <style>
+    /* =====================================================================
+       CHUNK 1: UI SHELL STYLES (High-Contrast, Mobile-First, Senior-Friendly)
+       To restyle colors, fonts, or spacing later, edit ONLY Chunk 1.
+       ===================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #141c24;
+      --text-muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --accent-voice: #b91c1c;
+      --border: #cbd5e1;
+      --void-bg: #fef2f2;
+      --void-border: #dc2626;
+      --void-text: #991b1b;
+      --cond-bg: #fffbeb;
+      --cond-border: #d97706;
+      --cond-text: #92400e;
+      --ok-bg: #f0fdf4;
+      --ok-border: #16a34a;
+      --ok-text: #166534;
+      --clarify-bg: #eff6ff;
+      --clarify-border: #2563eb;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      font-size: 17px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header.app-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 22px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    header.app-header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.5rem;
+      line-height: 1.25;
+    }
+
+    header.app-header p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.94;
+    }
+
+    .privacy-banner {
+      background: #e0f2fe;
+      border-left: 5px solid var(--primary);
+      color: #0c4a6e;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    /* Voice & Action Controls */
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-mic {
+      background: #1e293b;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-mic.listening {
+      background: var(--accent-voice);
+      animation: pulse 1.3s infinite;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.5); }
+      70% { box-shadow: 0 0 0 10px rgba(185, 28, 28, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+    }
+
+    .voice-status {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    textarea.scenario-box {
+      width: 100%;
+      min-height: 115px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    textarea.scenario-box:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .chip:hover { background: #e2e8f0; }
+
+    /* Clarification / Missing Context Panel (Triggered by Chunk 4 when input is vague) */
+    .clarification-panel {
+      display: none;
+      background: var(--clarify-bg);
+      border: 2px solid var(--clarify-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .clarification-panel.active { display: block; }
+    .clarification-panel h3 {
+      margin: 0 0 8px 0;
+      color: #1e3a8a;
+      font-size: 1.12rem;
+    }
+    .clarification-list {
+      margin: 8px 0 14px 20px;
+      padding: 0;
+    }
+    .clarification-list li { margin-bottom: 6px; }
+    .clarification-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Results Cards */
+    .results-panel { display: none; }
+    .results-panel.active { display: block; }
+
+    .result-card {
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      border-left: 6px solid var(--primary);
+      background: #f8fafc;
+    }
+    .result-card.void {
+      background: var(--void-bg);
+      border-left-color: var(--void-border);
+    }
+    .result-card.conditional {
+      background: var(--cond-bg);
+      border-left-color: var(--cond-border);
+    }
+    .result-card.enforceable {
+      background: var(--ok-bg);
+      border-left-color: var(--ok-border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .badge.void { background: #fee2e2; color: var(--void-text); }
+    .badge.conditional { background: #fef3c7; color: var(--cond-text); }
+    .badge.enforceable { background: #dcfce7; color: var(--ok-text); }
+
+    .legal-disclaimer {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .legal-disclaimer a { color: var(--primary); font-weight: 600; }
+
+    /* Encyclopedia Filter & Cards */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Footer & Self-Diagnostic Watchdog Drawer */
+    footer.app-footer {
+      margin-top: 28px;
+      padding: 16px;
+      background: #e2e8f0;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      color: #1e293b;
+    }
+    .diag-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .diag-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .diag-pill.warn { background: #fef3c7; color: #92400e; }
+    .diag-pill.error { background: #fee2e2; color: #991b1b; }
+
+    .diag-drawer {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+    .diag-drawer.open { display: block; }
+  </style>
+  <script>
+    // Global chunk registry initialized before modular scripts load
+    window.APP_CHUNKS = { uiShell: true };
+    window.CHUNK_LOAD_ERRORS = [];
+  </script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1>Ontario Renting Laws Navigator</h1>
+      <p>Plain-Language Ontario RTA Guide for Tenants &amp; Small Landlords under Ontario's <em>Residential Tenancies Act, 2006</em>.</p>
+    </header>
+
+    <div class="privacy-banner" role="note">
+      <strong>Zero-Data Privacy Shield:</strong> Everything runs locally on your device. Never enter your name, street address, or landlord's name—describe only the lease rule or situation.
+    </div>
+
+    <!-- MAIN VOICE & TEXT SCENARIO INPUT -->
+    <section class="card" aria-labelledby="checker-heading">
+      <h2 id="checker-heading">1. Speak or Type Your Renting Situation</h2>
+
+      <div class="voice-bar">
+        <button type="button" id="btn-mic" class="btn-mic" aria-label="Tap to speak your renting situation">
+          <span>Tap to Speak</span>
+        </button>
+        <button type="button" id="btn-speak" class="btn-secondary" aria-label="Read the result aloud">
+          <span>Read Answer Aloud</span>
+        </button>
+        <span id="voice-status" class="voice-status" aria-live="polite">Ready (Voice or Text)</span>
+      </div>
+
+      <label for="scenario-input" class="voice-status" style="display:block; margin-bottom:6px;">
+        Describe what your lease says or what your landlord or tenant situation involves:
+      </label>
+      <textarea
+        id="scenario-input"
+        class="scenario-box"
+        placeholder="Example: My lease has a strict no-pets clause, or I am a landlord asking what notice applies for unpaid rent..."
+      ></textarea>
+
+      <div class="voice-bar">
+        <button type="button" id="btn-analyze" class="btn-primary">Check My Rights</button>
+        <button type="button" id="btn-clear" class="btn-secondary">Clear</button>
+      </div>
+
+      <div class="sample-chips" aria-label="Example scenarios">
+        <button type="button" class="chip" data-sample="My lease has a strict no pets clause and the landlord wants a $400 pet damage deposit.">Sample: No-Pets &amp; Pet Deposit</button>
+        <button type="button" class="chip" data-sample="My landlord says I have to sign a new lease with a 5% rent increase or move out at the end of my 1-year term.">Sample: Forced Renewal &amp; 5% Hike</button>
+        <button type="button" class="chip" data-sample="My landlord requires post-dated cheques and says I am responsible for paying to repair the broken fridge.">Sample: Post-Dated Cheques &amp; Repairs</button>
+      </div>
+    </section>
+
+    <!-- CLARIFICATION / MISSING CONTEXT PANEL (Shown when user input needs more context) -->
+    <section id="clarification-panel" class="clarification-panel" aria-live="polite">
+      <h3>A Little More Context Will Give You an Exact Answer</h3>
+      <p id="clarification-intro">
+        Your scenario is missing a few details that change how Ontario law applies. Instead of guessing, please tap the options that match your situation or add a short note below:
+      </p>
+      <ul id="clarification-questions" class="clarification-list"></ul>
+      <div id="clarification-chips" class="clarification-quick-chips"></div>
+      <div class="voice-bar">
+        <button type="button" id="btn-clarify-recheck" class="btn-primary">Update &amp; Re-Check</button>
+        <button type="button" id="btn-clarify-skip" class="btn-secondary">Show General Rules Anyway</button>
+      </div>
+    </section>
+
+    <!-- ANALYSIS RESULTS PANEL -->
+    <section id="results-panel" class="card results-panel" aria-live="polite">
+      <h2>2. Ontario Statutory Breakdown</h2>
+      <div id="results-list"></div>
+
+      <div class="legal-disclaimer">
+        <strong>Statutory Legal Information Only — Not Legal Advice:</strong> This tool summarizes general rules under Ontario's <em>Residential Tenancies Act, 2006</em> (RTA) and the mandatory Ontario Standard Form of Lease. Every tenancy has specific facts. Confirm your rights with
+        <a href="https://stepstojustice.ca/legal-topic/housing-law/" target="_blank" rel="noopener noreferrer">CLEO (Steps to Justice)</a>,
+        <a href="https://tribunalsontario.ca/ltb/" target="_blank" rel="noopener noreferrer">Tribunals Ontario (LTB)</a>, or your local
+        <a href="https://www.legalaid.on.ca/legal-clinics/" target="_blank" rel="noopener noreferrer">Ontario Community Legal Clinic</a>.
+      </div>
+    </section>
+
+    <!-- ONTARIO RENTING RED-FLAGS ENCYCLOPEDIA -->
+    <section id="encyclopedia-panel" class="card" aria-labelledby="encyc-heading">
+      <h2 id="encyc-heading">3. Ontario Renting Red-Flags Encyclopedia</h2>
+      <p class="voice-status" style="margin-top:0;">Browse common lease clauses, tenant protections, and landlord compliance rules.</p>
+      <input type="search" id="encyc-search" class="search-input" placeholder="Search rules (e.g., pets, deposit, N4, N12, post-dated cheques, 24 hours notice)..." />
+      <div class="filter-row" id="encyc-filters">
+        <button type="button" class="chip" data-filter="ALL">All Rules</button>
+        <button type="button" class="chip" data-filter="UNENFORCEABLE">Void / Unenforceable</button>
+        <button type="button" class="chip" data-filter="CONDITIONAL">Conditional / Exceptions</button>
+        <button type="button" class="chip" data-filter="ENFORCEABLE">Valid Landlord Rules</button>
+      </div>
+      <div id="encyclopedia-list">
+        <p class="voice-status">Waiting for Chunk 3 (laws-data.js) &amp; Chunk 4 (matcher-engine.js) to populate the rules list.</p>
+      </div>
+    </section>
+
+    <!-- SELF-DIAGNOSTIC & LAW FRESHNESS FOOTER -->
+    <footer class="app-footer">
+      <div class="diag-header">
+        <div>
+          <span id="diag-status-pill" class="diag-pill">Checking System Health...</span>
+          <span id="law-freshness-text" style="margin-left:8px;"></span>
+        </div>
+        <button type="button" id="btn-toggle-diag" class="btn-secondary" style="padding:7px 12px; font-size:0.85rem;">
+          System Diagnostics &amp; Law Check
+        </button>
+      </div>
+
+      <div id="diag-drawer" class="diag-drawer" role="region" aria-label="Diagnostic Report">
+        <div id="diag-output">Running self-diagnosis...</div>
+        <div style="margin-top:10px;">
+          <button type="button" id="btn-copy-diag" class="btn-primary" style="padding:7px 12px; font-size:0.85rem;">
+            Copy Diagnostic Report
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODULAR CHUNK LOADERS (Each file can be replaced independently without touching others) -->
+  <script src="laws-data.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 3: laws-data.js failed to load')"></script>
+  <script src="voice-engine.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 2: voice-engine.js failed to load')"></script>
+  <script src="matcher-engine.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 4: matcher-engine.js failed to load')"></script>
+  <script src="diagnostics-watchdog.js" onerror="window.CHUNK_LOAD_ERRORS.push('Chunk 5: diagnostics-watchdog.js failed to load')"></script>
+</body>
+</html>
