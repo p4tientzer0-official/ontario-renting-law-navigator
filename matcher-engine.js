@@ -473,4 +473,5 @@
   } else {
     bindMatcherControls();
   }
-})(
+})();
+
